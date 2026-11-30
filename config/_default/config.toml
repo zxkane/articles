@@ -26,7 +26,10 @@ tag = "tags"
 series = "series"
 
 [outputs]
-  home = ["HTML", "RSS","JSON"]
+  home = ["HTML", "RSS", "JSON"]
+  section = ["HTML"]
+  taxonomy = ["HTML"]
+  term = ["HTML"]
 
 [pagination]
 pagerSize = 10
