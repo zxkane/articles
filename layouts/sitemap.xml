@@ -5,8 +5,12 @@
         xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  {{ if gt (len .Site.RegularPages) 0 }}
   {{ range .Data.Pages }}
-  {{ if not .Params.noindex }}
+  {{ $isPostsSection := and (eq .Kind "section") (eq .Section "posts") }}
+  {{ $isSeriesTerm := and (eq .Kind "term") (eq .Data.Plural "series") }}
+  {{ $include := or .IsHome (and .IsPage (not .Params.searchPage)) $isSeriesTerm }}
+  {{ if and $include (not .Params.noindex) (not $isPostsSection) }}
   <url>
     <loc>{{ .Permalink }}</loc>
     {{ if not .Lastmod.IsZero }}
@@ -56,10 +60,12 @@
     {{ end }}
     
     {{ range .Translations }}
+    {{ if gt (len .Site.RegularPages) 0 }}
     <xhtml:link 
       rel="alternate"
       hreflang="{{ .Language.Lang }}"
       href="{{ .Permalink }}" />
+    {{ end }}
     {{ end }}
     
     {{ if and (eq .Section "posts") (gt (.Date.Unix) (sub now.Unix 2592000)) }}
@@ -74,6 +80,7 @@
     </news:news>
     {{ end }}
   </url>
+  {{ end }}
   {{ end }}
   {{ end }}
 </urlset>

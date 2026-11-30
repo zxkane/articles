@@ -23,6 +23,9 @@
 {{- $site := .Site.Title }}
 {{- $title := .Title }}
 {{- $permalink := .Permalink }}
+{{- if and (eq .Kind "section") (eq .Section "posts") }}
+  {{- $permalink = .Site.Home.Permalink }}
+{{- end }}
 {{- $logo := absURL $s.logo }}
 {{- $author := $s.author }}
 {{- with $p.author }}
