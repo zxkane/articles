@@ -4,6 +4,8 @@ description: "Master context engineering patterns to build reliable AI agents wi
 date: 2025-11-14
 lastmod: 2025-11-14
 draft: false
+aliases:
+- /posts/agentic-engineering/context-engineering-secrets/
 thumbnail: ./images/cover.png
 usePageBundles: true
 featured: false
