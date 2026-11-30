@@ -43,19 +43,28 @@
       {{ end }}
     {{ end }}
     
-    {{ if .Params.thumbnail }}
-    <image:image>
-      <image:loc>{{ .Params.thumbnail | absURL }}</image:loc>
-      <image:title>{{ .Title }}</image:title>
-      <image:caption>{{ .Description | default .Summary | truncate 160 }}</image:caption>
-    </image:image>
+    {{ $relPermalink := .RelPermalink }}
+    {{ $title := .Title | plainify | htmlUnescape }}
+    {{ $rawCaption := .Description | default (.Summary | plainify) }}
+    {{ $caption := $rawCaption | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace | truncate 160 }}
+    {{ $images := slice }}
+    {{ with .Params.thumbnail }}{{ $images = $images | append . }}{{ end }}
+    {{ with .Params.featureImage }}
+      {{ if not (in $images .) }}{{ $images = $images | append . }}{{ end }}
     {{ end }}
-    
-    {{ if .Params.featureImage }}
+    {{ range $img := $images }}
+      {{ $imgURL := $img }}
+      {{ if or (hasPrefix $img "http://") (hasPrefix $img "https://") }}
+        {{ $imgURL = $img }}
+      {{ else if hasPrefix $img "/" }}
+        {{ $imgURL = $img | absURL }}
+      {{ else }}
+        {{ $imgURL = path.Join $relPermalink $img | absURL }}
+      {{ end }}
     <image:image>
-      <image:loc>{{ .Params.featureImage | absURL }}</image:loc>
-      <image:title>{{ .Title }}</image:title>
-      <image:caption>{{ .Description | default .Summary | truncate 160 }}</image:caption>
+      <image:loc>{{ $imgURL }}</image:loc>
+      <image:title>{{ $title }}</image:title>
+      <image:caption>{{ $caption }}</image:caption>
     </image:image>
     {{ end }}
     
