@@ -24,8 +24,14 @@
 {{- end }}
 <meta name="description" content="{{ $description }}">
 
+{{- $isEmptyLang := eq (len .Site.RegularPages) 0 }}
+{{- $isArchiveTaxo := and (or (eq .Kind "taxonomy") (eq .Kind "term")) (ne .Data.Plural "series") }}
+{{- $isSeriesIndex := and (eq .Kind "taxonomy") (eq .Data.Plural "series") }}
+{{- $softNoindex := or .Params.searchPage $isEmptyLang $isArchiveTaxo $isSeriesIndex }}
 {{- if .Params.noindex }}
 <meta name="robots" content="noindex, nofollow">
+{{- else if $softNoindex }}
+<meta name="robots" content="noindex, follow">
 {{- else }}
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 {{- end }}
@@ -69,7 +75,11 @@
 {{- end }}
 {{- partial "opengraph" . }}
 {{- partialCached "favicon" . }}
-<link rel="canonical" href="{{ .Permalink }}">
+{{- $canonical := .Permalink }}
+{{- if and (eq .Kind "section") (eq .Section "posts") }}
+  {{- $canonical = .Site.Home.Permalink }}
+{{- end }}
+<link rel="canonical" href="{{ $canonical }}">
 {{ range .AlternativeOutputFormats -}}
   {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
 {{ end -}}
