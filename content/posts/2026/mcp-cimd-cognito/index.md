@@ -58,7 +58,7 @@ An MCP client that connects to a server for the first time needs an OAuth `clien
 | [2025-03-26][mcp-auth-2025-03] | DCR ([RFC 7591][rfc-7591]) is a SHOULD | OAuth 2.1 with PKCE |
 | [2025-06-18][mcp-changelog-2025-06] | DCR is still a SHOULD | MCP servers become OAuth resource servers with [RFC 9728][rfc-9728] metadata; clients MUST send [RFC 8707][rfc-8707] resource indicators |
 | [2025-11-25][mcp-changelog-2025-11] | CIMD added as the recommended mechanism ([SEP-991][sep-991]); DCR drops to MAY | OpenID Connect Discovery accepted for authorization server metadata; incremental scope consent |
-| [2026-07-28][mcp-changelog-2026] | DCR deprecated in favor of CIMD ([PR #2858][mcp-pr-2858]) | `iss` validation per RFC 9207; client credentials bound to the issuing authorization server |
+| [2026-07-28][mcp-changelog-2026] | DCR deprecated in favor of CIMD ([PR #2858][mcp-pr-2858]) | `iss` validation per [RFC 9207][rfc-9207]; client credentials bound to the issuing authorization server |
 
 Deprecation is not removal. Under the new [feature lifecycle policy][mcp-lifecycle], a deprecated feature stays in the specification for at least twelve months after the revision that deprecated it. DCR therefore remains valid at least until mid-2027 and remains the fallback for authorization servers that do not support CIMD.
 
@@ -120,7 +120,7 @@ All three features require a user pool on the **Essentials or Plus** plan and **
 
 **[Token exchange][cognito-token-exchange]** (RFC 8693) swaps a user's token for one bound to a downstream audience, optionally with an `act` claim that names the service acting for the user.
 
-Two gaps remain. Cognito serves only OIDC discovery; `/.well-known/oauth-authorization-server` returns 400. MCP clients must try both paths since `2025-11-25`, so this no longer blocks anything. Cognito's authorization response also has no `iss` parameter (RFC 9207). That turned out to matter for ChatGPT and Codex, as the allowlist section explains.
+Two gaps remain. Cognito serves only OIDC discovery; `/.well-known/oauth-authorization-server` returns 400. MCP clients must try both paths since `2025-11-25`, so this no longer blocks anything. Cognito's authorization response also has no `iss` parameter ([RFC 9207][rfc-9207]). That turned out to matter for ChatGPT and Codex, as the allowlist section explains.
 
 ## The Architecture
 
@@ -176,7 +176,7 @@ One parsing trap: an HTTP API with payload format 2.0 passes the nested `act` cl
 
 - **Authorizer**: `CUSTOM_JWT` against the user pool, with the MCP URL as allowed audience and `<MCP URL>/invoke` as allowed scope. `AllowedClients` is not set, because it matches exactly and the allowlist has wildcards.
 - **Protocol versions**: set `SupportedVersions` explicitly. Without it the gateway negotiates `2025-03-26`.
-- **Error detail**: with the default exception level, every backend 4xx reaches the agent as "An internal error occurred. Please retry later.", so the agent cannot tell a missing record from a permission error. We set `ExceptionLevel: DEBUG`, accepting that gateway-internal errors are also described in more detail to signed-in callers.
+- **Error detail**: with the default exception level, every backend 4xx reaches the agent as "An internal error occurred. Please retry later.", so the agent cannot tell a missing record from a permission error. We set `ExceptionLevel: DEBUG` in production, which also shows gateway-internal errors, such as a failed token exchange, in more detail to signed-in callers. We accepted that because only authenticated users see the detail and our backend error bodies contain only error codes and field names. Check what your own errors would expose before you enable it.
 - **Resource policy**: one `Allow` for `InvokeGateway`, plus a `Deny` when `bedrock-agentcore:InboundJwtClaim/client_id` is `StringNotLike` the allowlist. Both statements are needed: a policy with only the `Deny` refused every caller. The `Deny` also needs `Null: false` on the claim. Without it, a request with no token got 403 instead of the 401 that tells the client to start sign-in.
 - **Request interceptor**: denies by default on every MCP method, including `initialize` and `tools/list`, which never reach the backend. It verifies the token against the pool's JWKS and maps `client_id` to exactly one allowlist entry. Then it adds two headers: the client entry, for metrics and audit, and a gateway secret that only the interceptor and the backend can read. The MCP API's execute-api URL is public, so a stolen exchanged token alone does not get in. Added headers reach the target only if they are listed in `AllowedRequestHeaders`, and they override same-named headers sent by the client. Keep the Lambda timeout far below the gateway's wait of about 30 seconds: in testing, an interceptor that answered after the client had already received a 504 was still forwarded to the backend.
 
@@ -257,7 +257,7 @@ The remaining work is operational: keeping the allowlist current as clients chan
 - **[Client Registration (2026-07-28)][mcp-client-registration]** — priority order, CIMD requirements, and the DCR deprecation notice
 - **[Key Changes in 2026-07-28][mcp-changelog-2026]**
 - **[Key Changes in 2025-11-25][mcp-changelog-2025-11]**
-- **[OAuth Client ID Metadata Document draft][cimd-draft]**
+- **[OAuth Client ID Metadata Document draft][cimd-draft]** — MCP 2026-07-28 references `-00`; the draft spec moves to `-03`
 
 ### AWS Documentation
 
@@ -292,11 +292,12 @@ The remaining work is operational: keeping the allowlist current as clients chan
 [mcp-security]: https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations
 [mcp-pr-2858]: https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2858
 [sep-991]: https://github.com/modelcontextprotocol/modelcontextprotocol/issues/991
-[cimd-draft]: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-00
+[cimd-draft]: https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/
 
 <!-- OAuth RFCs -->
 [rfc-7591]: https://datatracker.ietf.org/doc/html/rfc7591
 [rfc-8707]: https://datatracker.ietf.org/doc/html/rfc8707
+[rfc-9207]: https://datatracker.ietf.org/doc/html/rfc9207
 [rfc-9728]: https://datatracker.ietf.org/doc/html/rfc9728
 
 <!-- AWS Documentation and Announcements -->
