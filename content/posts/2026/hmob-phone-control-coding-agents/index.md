@@ -65,7 +65,7 @@ A typical interaction: a lock-screen notification says Codex is blocked. You tap
 - **Triage across hosts.** The home screen lists agents from every paired host. Agents that need you or have finished come first, each with its working directory.
 - **Notifications per kind of agent.** Settings has separate blocked and done switches for each agent kind, plus one per host. You can get a notification when Codex is blocked without one every time an agy experiment finishes.
 - **Answer in the agent's own terminal.** Approve or deny from the inbox, or use the key bar (`Esc`, `Ctrl`, `Tab`, arrows, herdr shortcuts) and a compose panel for longer instructions.
-- **Slash commands.** Typing `/` suggests the current agent's built-in commands plus your own prompts, skills, and workflows from the host, for example Kiro prompts in `~/.kiro/prompts` or agy workflows in `~/.gemini/config/`.
+- **Slash commands.** Typing `/` suggests the current agent's built-in commands plus your own prompts, skills, and workflows from the host, for example Kiro prompts in `~/.kiro/prompts` or agy skills in `~/.gemini/config/skills` (agy keeps its configuration under `~/.gemini/config/`, separate from Gemini CLI's files).
 - **Screenshots and documents.** Attach photos, PDFs, Office files, or text. The gateway saves them on the host and inserts the path into your prompt, so the agent can read the file. The app strips image metadata, including location, before upload.
 - **Start a new agent.** With herdr TUI 0.9.5 or later, pick a host, a folder, and an installed agent, and Hmob opens it in a new workspace, tab, or split.
 - **Read what the agents wrote.** The file browser opens project files, including PDF, Office, audio, and video.
