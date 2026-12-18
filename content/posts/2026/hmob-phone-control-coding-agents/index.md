@@ -81,6 +81,8 @@ curl -fsSL https://hmob.app/install.sh | sh
 hmob add
 ```
 
+The script checks the archive against the release's `SHA256SUMS` from the same site, which catches a corrupted download but not a compromised site. To review before you run anything, save and read `install.sh`, download the archive and `SHA256SUMS` from the [download page][hmob-download], compare the hash yourself, and install with `sh install.sh --file ./hmob-<version>-<platform>.tar.gz`.
+
 `hmob add` names the phone, prints a pairing QR code, and sets up a service that reconnects after a restart. In the app, tap **Scan the QR code on your computer** and confirm. With the default relay, no root, SSH keys, or inbound port are needed.
 
 On Windows (x86_64), download the zip from the [download page][hmob-download], verify its SHA-256 hash, extract it, and run `.\hmob.exe add` in a normal (non-admin) PowerShell. Gateway binaries also exist for Apple silicon Macs and Linux `x86_64` and `aarch64`; Intel Macs are not supported.
