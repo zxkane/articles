@@ -2,11 +2,12 @@
 title: "Hmob for Herdr: Answer Coding Agents from iPhone and iPad"
 description: "Manage herdr TUI and app coding agent sessions from iPhone, iPad, or iPhone Duo over Tailscale or WireGuard with QR-pinned TLS and no account."
 date: 2026-12-01
-lastmod: 2026-12-01
+lastmod: 2026-12-18
 draft: false
 thumbnail: ./images/cover.png
 usePageBundles: true
-featured: true
+featured: false
+noindex: true
 codeMaxLines: 70
 codeLineNumbers: true
 toc: true
@@ -39,6 +40,8 @@ Running multiple coding agents—such as Claude Code, Codex, or OpenCode—insid
 [**Hmob for Herdr**][hmob-site] solves that gap without reducing your phone to a raw SSH terminal or routing sessions through a vendor cloud. It pairs a free native iOS and iPadOS app with a self-hosted `hmob` gateway binary running beside `herdr` on your own host, reachable over Tailscale or WireGuard.
 
 ![Hmob connects iPhone, iPad, and iPhone Duo to herdr agent sessions via a self-hosted gateway][cover]
+
+> **Outdated (December 18, 2026):** This post describes the first iOS-only release and is no longer maintained. Hmob now runs on Android, supports Windows hosts, and pairs through an end-to-end encrypted relay by default. Read [Control Claude Code, Codex, Kiro, and agy from Your Phone][hmob-multi-agent-post] instead.
 
 > Verified on December 1, 2026 against [Hmob documentation][hmob-site] (`hmob` **1.2.1**; **1.2.0+** for image uploads, host slash commands, and agent launch), [herdr TUI documentation][herdr-tui-docs] (`herdr` **0.9.5**), and the [App Store listing][hmob-appstore]. Hmob is an independent project and is not affiliated with Herdr.
 
@@ -183,3 +186,4 @@ To evaluate the touch ergonomics before touching your host setup, install Hmob f
 
 <!-- Related Articles (Internal Links) -->
 [codex-shared-session]: {{< relref "/posts/2026/chatgpt-mobile-codex-shared-session/index.md" >}}
+[hmob-multi-agent-post]: {{< relref "/posts/2026/hmob-phone-control-coding-agents/index.md" >}}
